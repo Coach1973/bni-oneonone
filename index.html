@@ -108,7 +108,7 @@ body{background:linear-gradient(180deg,#fffaf0,#fff3da 40%,#fdf6e3)}
 .hotcard{position:absolute;z-index:3;max-width:250px;background:rgba(255,253,247,.94);backdrop-filter:blur(6px);border:2px solid #d9a441;border-radius:16px;padding:12px 14px;font-size:20px;line-height:1.5;box-shadow:0 12px 30px rgba(74,47,29,.25)}
 .stats{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:22px auto 4px;max-width:820px}
 .stat{flex:1 1 150px;background:rgba(255,253,247,.92);border:2px solid #e8d9bd;border-radius:20px;padding:14px 8px;text-align:center;transition:transform .35s ease,box-shadow .35s ease}
-.stat:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 16px 34px rgba(122,84,20,.22)}
+.stat:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(122,84,20,.22)}
 .stat .num{font-size:52px;font-weight:900;color:#8a5a1e;line-height:1.1}
 .stat .lab{font-size:20px;color:#6d4f30}
 .marquee{overflow:hidden;margin:20px -20px 0;border-top:2px solid #e8d9bd;border-bottom:2px solid #e8d9bd;background:rgba(255,253,247,.7);padding:10px 0}
@@ -118,8 +118,8 @@ body{background:linear-gradient(180deg,#fffaf0,#fff3da 40%,#fdf6e3)}
 .dailyquote{margin:18px auto 0;max-width:760px;background:#fffdf7;border-left:8px solid #d9a441;border-radius:16px;padding:14px 18px;font-size:22px;text-align:left}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s ease}
 .reveal.in{opacity:1;transform:none}
-.card{transition:transform .4s ease,box-shadow .4s ease}
-.card.tilt:hover{transform:perspective(900px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-4px);box-shadow:0 22px 48px rgba(122,84,20,.2)}
+.card{transition:transform .4s ease,box-shadow .4s ease,border-color .4s ease}
+.card:hover{transform:translateY(-4px);border-color:#d9a441;box-shadow:0 22px 48px rgba(122,84,20,.2),0 0 0 4px rgba(217,164,65,.18)}
 .btn,.modelbtn,.bigbtn{position:relative;overflow:hidden}
 .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(2.6);opacity:0}}
@@ -147,7 +147,9 @@ body{background:linear-gradient(180deg,#fffaf0,#fff3da 40%,#fdf6e3)}
 @media(max-width:760px){.navdots{display:none}}
 #backTop{position:fixed;right:16px;bottom:110px;z-index:45;width:64px;height:64px;border-radius:50%;border:3px solid #8a5a1e;background:#fff6e0;color:#8a5a1e;font-size:28px;font-weight:900;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s ease;box-shadow:0 10px 26px rgba(74,47,29,.3)}
 #backTop.show{opacity:1;pointer-events:auto}
-.cursorring{position:fixed;z-index:60;width:44px;height:44px;border:3px solid rgba(184,134,11,.75);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .3s ease,transform .3s ease}
+#scrollProg{position:fixed;top:0;left:0;height:6px;width:0;z-index:80;background:linear-gradient(90deg,#2e8b7a,#d9a441,#e2725b);border-radius:0 4px 4px 0;pointer-events:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(600px 400px at 15% 10%,rgba(217,164,65,.20),transparent 60%),radial-gradient(700px 500px at 85% 30%,rgba(46,139,122,.14),transparent 60%),radial-gradient(600px 500px at 50% 90%,rgba(226,114,91,.10),transparent 60%);animation:glowdrift 26s ease-in-out infinite alternate}
+@keyframes glowdrift{from{transform:translate(0,0) scale(1)}to{transform:translate(2%,1.5%) scale(1.05)}}
 .typecursor{display:inline-block;width:4px;height:1em;background:#b8860b;vertical-align:-.12em;margin-left:4px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .stamp{display:inline-block;border:5px solid #2e8b7a;color:#2e8b7a;font-size:30px;font-weight:900;padding:6px 22px;border-radius:14px;transform:rotate(-6deg) scale(2.2);opacity:0}
@@ -437,7 +439,7 @@ details.morebox summary{font-size:24px;font-weight:900;color:#8a5a1e;cursor:poin
 <div style="text-align:center"><button class="btn sharebtn" id="shareBtn" type="button" aria-label="分享這一頁給夥伴">分享這一頁給夥伴</button></div>
 <nav class="navdots" id="navDots" aria-label="段落導覽"></nav>
 <button id="backTop" type="button" aria-label="回到最上面">↑</button>
-<div class="cursorring" id="cursorRing" aria-hidden="true"></div>
+<div id="scrollProg" aria-hidden="true"></div>
 <footer>
   <p>本網頁由 MUSE AI 製作</p>
   <p>出品人 <a href="https://www.bymyway.com/">大樹教練</a></p>
@@ -1647,10 +1649,7 @@ document.querySelectorAll(".btn,.modelbtn,.bigbtn").forEach(function(b){
     b.appendChild(rip); setTimeout(function(){ rip.remove(); }, 700);
   });
 });
-/* 卡片傾斜（桌機） */
-if(window.matchMedia("(hover:hover)").matches && !reduced){
-  document.querySelectorAll(".card").forEach(function(c){ c.classList.add("tilt"); });
-}
+/* 卡片上浮＋邊框光暈：純 CSS hover，不傾斜、不晃動 */
 /* ⑲段落導覽點＋回頂 */
 var sections = Array.prototype.slice.call(document.querySelectorAll(".hero,#startCard,.commands,footer"));
 var dots = document.getElementById("navDots");
@@ -1666,12 +1665,12 @@ window.addEventListener("scroll", function(){
     dots.querySelectorAll("button").forEach(function(b,i){ b.classList.toggle("on", i === cur); }); }
 }, {passive:true});
 if(backTop) backTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior: reduced ? "auto" : "smooth"}); });
-/* ㊺圓形跟隨游標 */
-var ring = document.getElementById("cursorRing");
-if(ring && window.matchMedia("(hover:hover) and (pointer:fine)").matches && !reduced){
-  var mx = -100, my = -100, rx = -100, ry = -100;
-  document.addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY; ring.style.opacity = "1"; ring.style.transform = "translate(-50%,-50%) scale(1)"; });
-  (function loop(){ rx += (mx - rx) * .16; ry += (my - ry) * .16; ring.style.left = rx + "px"; ring.style.top = ry + "px"; requestAnimationFrame(loop); })();
+/* 捲動進度條（取代滑鼠跟隨圓圈，不干擾閱讀） */
+var scrollProg = document.getElementById("scrollProg");
+if(scrollProg){
+  var updProg = function(){ var h = document.documentElement; var max = h.scrollHeight - h.clientHeight;
+    scrollProg.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + "%"; };
+  window.addEventListener("scroll", updProg, {passive:true}); window.addEventListener("resize", updProg); updProg();
 }
 /* ⑦⑳星點連線粒子（輕量）＋㊼看不到就停、手機降規格、㉕第一次互動才啟動 */
 var canvas = document.getElementById("particleCanvas");
